@@ -1,0 +1,46 @@
+#
+# baresip-a core configuration
+#
+# Registration-only for now: no audio/video modules are loaded, since
+# we're not handling calls yet (that's later, along with answermode).
+# Skipping them also avoids baresip trying to touch sound hardware
+# that doesn't exist in this container.
+#
+
+# SIP listen address/port (this already matches baresip's default;
+# kept explicit for clarity)
+sip_listen        0.0.0.0:5060
+
+# Event loop poll method
+poll_method       epoll
+
+# Real module directory inside ghcr.io/baresip/docker/baresip:latest
+# (confirmed via find; account.so and all other .so modules live here)
+module_path       /usr/lib/x86_64-linux-gnu/baresip/modules
+
+# PCMA/PCMU audio codec - without a codec loaded, SDP offers/answers
+# have nothing in common and calls get rejected (488 Not Acceptable Here).
+module            g711.so
+
+# Synthetic sine-wave audio source - no real mic in this container.
+# audio_source is technically optional here (ausine auto-selects since
+# it's the only ausrc module loaded), but set explicitly to document
+# the choice and pick the tone frequency (400 Hz).
+module            ausine.so
+audio_source      ausine,400
+
+# Required to parse the accounts file and create/register UAs -
+# without this, accounts is never read and nothing registers.
+module_app        account.so
+
+# JSON command/event control channel (used to trigger dial/accept
+# manually via nc) - listens on this container's own network
+# namespace; mapped to a host port in docker-compose.yml since nc
+# runs from outside the container.
+module_app        ctrl_tcp.so
+ctrl_tcp_listen    0.0.0.0:4444
+
+# Registers the "dial"/"accept"/"hangup" long commands that ctrl_tcp
+# dispatches via cmd_process_long() - without this, ctrl_tcp commands
+# fail with "command not found" (confirmed in modules/menu/static_menu.c).
+module_app        menu.so

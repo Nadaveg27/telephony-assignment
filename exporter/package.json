@@ -1,0 +1,10 @@
+{
+  "name": "ctrl-tcp-exporter",
+  "version": "1.0.0",
+  "description": "Prometheus exporter counting answered calls via baresip ctrl_tcp events",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  }
+}

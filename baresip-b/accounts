@@ -1,0 +1,9 @@
+#
+# baresip-b SIP accounts
+#
+# Format: <sip:user[:pass]@host[;uri-params]>;addr-params
+#
+# No auth_pass here - Kamailio has no auth configured on its side
+# (locked decision), so we don't send credentials from here either.
+#
+<sip:lionel@kamailio;transport=udp>;regint=3600
