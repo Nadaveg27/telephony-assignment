@@ -54,9 +54,13 @@ Six containers on a shared Docker Compose network:
 ## Prerequisites
 
 - Docker + Docker Compose installed
-- ~2GB free disk space for images
-- Ports available on host: 5060/udp, 4444/tcp, 4445/tcp, 9101/tcp,
-  9090/tcp, 3000/tcp
+- ~2GB free disk space for images (large image pulls for Prometheus/
+  Grafana will fail partway if the disk is nearly full — check `df -h`
+  first)
+- Ports 5060/udp, 4444/tcp, 4445/tcp, 9101/tcp, 9090/tcp, 3000/tcp
+  must be free on the host (not just listed as "available" — nothing
+  else should already be bound to them, or the affected container will
+  fail to start)
 
 ## Setup
 
@@ -81,9 +85,17 @@ All should show `Up`.
 
 **1. Confirm phones registered to Kamailio:**
 
+Log verbosity varies by config, so grepping Kamailio's logs for
+`REGISTER` isn't reliable — query the registrar's actual internal
+state (usrloc table) instead:
+
 ```
-docker logs kamailio | grep REGISTER
+docker exec kamailio kamcmd ul.dump
 ```
+
+You should see both `messi` and `lionel` listed as active bindings. If
+`kamcmd` isn't available in the image, `kamctl ul show` is the
+higher-level equivalent.
 
 **2. Confirm Prometheus is scraping the exporter successfully:**
 
